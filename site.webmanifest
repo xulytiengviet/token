@@ -1,0 +1,13 @@
+{
+  "name": "TokenNgo — Top 100 Crypto Realtime",
+  "short_name": "TokenNgo",
+  "description": "Dashboard Top 100 coin/token/chain và tín hiệu DEX thời gian thực.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {"src":"./favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
