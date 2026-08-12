@@ -1,0 +1,50 @@
+name: Deploy TokenNgo Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build public market snapshots
+        shell: bash
+        run: |
+          mkdir -p data
+          curl --fail --silent --show-error --retry 3 --max-time 25 \
+            'https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/listings/latest?start=1&limit=100&convert=USD' \
+            -o data/cmc-top100.json || true
+          curl --fail --silent --show-error --retry 3 --max-time 25 \
+            'https://pro-api.coinmarketcap.com/public-api/v1/global-metrics/quotes/latest?convert=USD' \
+            -o data/cmc-global.json || true
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
