@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="description" content="TokenNgo — dashboard Top 100 coin/token/chain và tín hiệu DEX thời gian thực." />
+  <title>TokenNgo — Top 100 Crypto Realtime</title>
+  <link rel="preconnect" href="https://api.dexscreener.com" crossorigin>
+  <link rel="preconnect" href="https://pro-api.coinmarketcap.com" crossorigin>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="TokenNgo">
+        <span class="brand-mark">T</span>
+        <span class="brand-text">TokenNgo</span>
+      </a>
+      <div class="topbar-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg>
+        <input id="globalSearch" type="search" placeholder="Tìm BTC, Ethereum, Solana, contract..." autocomplete="off" />
+        <kbd>/</kbd>
+      </div>
+      <div class="topbar-actions">
+        <span class="live-pill"><i></i> LIVE</span>
+        <span id="lastUpdated" class="last-updated">--:--:--</span>
+        <button id="refreshBtn" class="icon-btn" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5M4 18v-5h5M6.1 9A7 7 0 0 1 18 6l2 5M4 13l2 5a7 7 0 0 0 11.9-3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Bộ lọc chính">
+      <button class="nav-tab active" data-view="top100">Top 100</button>
+      <button class="nav-tab" data-view="dex">DEX Realtime</button>
+      <button class="nav-tab" data-view="chains">Chains</button>
+      <button class="nav-tab" data-view="gainers">Tăng mạnh</button>
+      <button class="nav-tab" data-view="losers">Giảm mạnh</button>
+    </nav>
+
+    <main>
+      <section class="ticker-wrap" aria-label="Ticker thị trường">
+        <div id="ticker" class="ticker"></div>
+      </section>
+
+      <section class="hero-grid">
+        <article class="metric-card">
+          <span class="metric-label">Tổng vốn hóa</span>
+          <strong id="marketCapMetric" class="metric-value">—</strong>
+          <small id="marketCapChange" class="metric-foot">Toàn thị trường</small>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Khối lượng 24h</span>
+          <strong id="volumeMetric" class="metric-value">—</strong>
+          <small class="metric-foot">CoinMarketCap</small>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">BTC Dominance</span>
+          <strong id="btcDominanceMetric" class="metric-value">—</strong>
+          <small class="metric-foot">Tỷ trọng Bitcoin</small>
+        </article>
+        <article class="metric-card accent-card">
+          <span class="metric-label">DEX đang theo dõi</span>
+          <strong id="dexCountMetric" class="metric-value">—</strong>
+          <small id="dexVolumeMetric" class="metric-foot">DEX Screener realtime</small>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" id="viewEyebrow">MARKET RANKING</p>
+            <h1 id="viewTitle">100 coin & token hàng đầu</h1>
+            <p id="viewSubtitle" class="muted">Xếp hạng theo vốn hóa, cập nhật từ nguồn dữ liệu công khai.</p>
+          </div>
+          <div class="panel-tools">
+            <select id="chainFilter" aria-label="Lọc chain">
+              <option value="all">Tất cả chain</option>
+            </select>
+            <select id="sortSelect" aria-label="Sắp xếp">
+              <option value="rank">Xếp hạng</option>
+              <option value="marketCap">Vốn hóa</option>
+              <option value="volume">Volume 24h</option>
+              <option value="change24h">Biến động 24h</option>
+              <option value="liquidity">Thanh khoản</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="sourceBar" class="source-bar">
+          <span><i class="source-dot cmc"></i> CoinMarketCap Keyless</span>
+          <span><i class="source-dot dex"></i> DEX Screener</span>
+          <span class="source-note">Không lưu API key trên trình duyệt</span>
+        </div>
+
+        <div id="statusBanner" class="status-banner hidden" role="status"></div>
+
+        <div class="table-wrap">
+          <table id="marketTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty-state hidden">
+            <strong>Không tìm thấy dữ liệu phù hợp.</strong>
+            <span>Hãy đổi từ khóa hoặc bộ lọc chain.</span>
+          </div>
+          <div id="loadingState" class="loading-state">
+            <div class="loader"></div>
+            <span>Đang đồng bộ dữ liệu thị trường...</span>
+          </div>
+        </div>
+
+        <div class="panel-foot">
+          <span id="rowCount">0 tài sản</span>
+          <span>Dữ liệu thị trường có thể có độ trễ; không phải khuyến nghị đầu tư.</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div><strong>TokenNgo</strong> · Dashboard nghiên cứu thị trường mã nguồn mở.</div>
+      <div>DEX Screener · CoinMarketCap · kiến trúc sẵn sàng mở rộng CoinGecko / CoinAPI.</div>
+    </footer>
+  </div>
+
+  <dialog id="detailDialog" class="detail-dialog">
+    <button id="closeDialog" class="dialog-close" aria-label="Đóng">×</button>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
